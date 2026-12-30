@@ -58,3 +58,11 @@ Aqui, o usuário pode cadastrar um novo cliente preenchendo os campos obrigatór
 <img src = "https://github.com/user-attachments/assets/aa46da9e-16a5-4a78-96de-bafc69c779ca8"
 width = "700"/>
 
+
+## Configuração (Supabase) 🔐
+
+As chaves ficam em variáveis de ambiente, não no repositório:
+
+- Localmente: em `front-end/`, copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_USE_SUPABASE`.
+- No Render: em *Environment*, crie as mesmas três variáveis antes de fazer o build.
+- No Supabase, mantenha o RLS (Row Level Security) ativado na tabela `clients_table`, pois a chave anon é pública por natureza e quem protege os dados são as políticas.
