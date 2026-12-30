@@ -12,14 +12,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
-    "async-function": "^1.0.0",
-    "axios": "^1.7.9",
-    "cors": "^2.8.5",
-    "crudreact": "file:..",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "path": "^0.12.7",
-    "pg": "^8.13.3"
+    "express": "^4.21.2"
   }
 }

@@ -12,7 +12,6 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
     "@tailwindcss/vite": "^4.0.7",
-    "axios": "^1.7.9",
     "crudreact": "file:..",
     "dotenv": "^16.4.7",
     "react": "^19.0.0",
