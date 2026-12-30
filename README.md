@@ -6,6 +6,16 @@
 
 Aplicação web para gerenciar clientes (cadastrar, listar, editar e excluir), com interface em português, busca em tempo real e banco de dados PostgreSQL hospedado no Supabase.
 
+## Prints 📸
+
+Lista de clientes com avaliação de 0 a 10 e status:
+
+![Lista de clientes](docs/lista-clientes.png)
+
+Formulário de novo cliente:
+
+![Formulário de novo cliente](docs/novo-cliente.png)
+
 ## Funcionalidades 🛠️
 
 - Cadastro, listagem, edição e exclusão de clientes
