@@ -7,6 +7,17 @@ import axios from "axios";
 import supabase from "./supabase";
 import ScrollButons from "./components/ScrollButons";
 
+// Traduz o erro do Supabase/axios em uma mensagem clara para o usuário
+function mensagemDeErro(error, acao) {
+  const emailDuplicado =
+    error?.code === "23505" || // violação de unicidade no Postgres/Supabase
+    error?.response?.data?.message === "Email already exists.";
+  if (emailDuplicado) {
+    return "Este e-mail já está em uso. Tente outro.";
+  }
+  return `Não foi possível ${acao} o cliente. Tente novamente.`;
+}
+
 function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [modalMode, setModalMode] = useState("add");
@@ -75,12 +86,8 @@ function App() {
           // setTableData((prevData) => [...prevData, response.data]);
         }
       } catch (error) {
-        console.error("Error adding client: ", error);
-        if (error.response && error.response.data && error.response.data.message === "Email already exists.") {
-          alert("An error occurred while updating the client. Please try again.");
-        } else {
-          alert("This email is already in use. Please try another one.");
-        }
+        console.error("Erro ao cadastrar cliente: ", error);
+        alert(mensagemDeErro(error, "cadastrar"));
       }
     } else {
       // Atualizando cliente já existente
@@ -106,11 +113,8 @@ function App() {
           // );
         }
       } catch (error) {
-        if (error.response && error.response.data && error.response.data.message === "Email already exists.") {
-          alert("An error occurred while updating the client. Please try again.");
-        } else {
-          alert("This email is already in use. Please try another one.");
-        }
+        console.error("Erro ao atualizar cliente: ", error);
+        alert(mensagemDeErro(error, "atualizar"));
       }
     }
 
