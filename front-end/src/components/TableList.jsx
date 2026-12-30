@@ -1,7 +1,7 @@
 import React from "react";
 
-const formatarValor = (valor) =>
-  Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+// Nota de 0 a 10 mostrada como "★ 8/10"
+const formatarNota = (nota) => `★ ${Number(nota)}/10`;
 
 const TableList = ({ handleOpen, tableData, onDelete, searchTerm, loading }) => {
   const termo = searchTerm.toLowerCase();
@@ -24,7 +24,7 @@ const TableList = ({ handleOpen, tableData, onDelete, searchTerm, loading }) => 
             <th className="px-4 py-2 text-left">Nome</th>
             <th className="px-4 py-2 text-left">E-mail</th>
             <th className="px-4 py-2 text-left">Cargo</th>
-            <th className="px-4 py-2 text-left">Valor</th>
+            <th className="px-4 py-2 text-left">Avaliação</th>
             <th className="px-4 py-2 text-left">Status</th>
             <th className="px-4 py-2 text-center">Ações</th>
           </tr>
@@ -55,7 +55,7 @@ const TableList = ({ handleOpen, tableData, onDelete, searchTerm, loading }) => 
               <td className="px-4 py-3 text-black dark:text-white">{client.name}</td>
               <td className="px-4 py-3 text-black dark:text-white">{client.email}</td>
               <td className="px-4 py-3 text-black dark:text-white">{client.job}</td>
-              <td className="px-4 py-3 text-black dark:text-white">{formatarValor(client.rate)}</td>
+              <td className="px-4 py-3 text-black dark:text-white">{formatarNota(client.rate)}</td>
               <td className="px-4 py-3">
                 <span
                   className={`px-4 py-1 rounded-full font-semibold text-sm transition

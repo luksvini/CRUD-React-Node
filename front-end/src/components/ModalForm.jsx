@@ -20,7 +20,7 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
       name: name.trim(),
       email: email.trim(),
       job: job.trim(),
-      rate: Number(rate) || 0,
+      rate: Math.min(10, Math.max(0, Math.round(Number(rate)) || 0)),
       isactive: status,
     });
     setSaving(false);
@@ -115,14 +115,15 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
             {/* Campo Rate */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Valor (R$)
+                Avaliação (0 a 10)
               </label>
               <input
                 type="number"
                 min="0"
-                step="0.01"
+                max="10"
+                step="1"
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
-                placeholder="Digite o valor"
+                placeholder="Digite uma nota de 0 a 10"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
               />

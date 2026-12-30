@@ -10,7 +10,7 @@ Aplicação web para gerenciar clientes (cadastrar, listar, editar e excluir), c
 
 - Cadastro, listagem, edição e exclusão de clientes
 - Busca instantânea por nome, e-mail ou cargo
-- Validação do formulário (campos obrigatórios, e-mail válido, valor não negativo)
+- Validação do formulário (campos obrigatórios, e-mail válido, avaliação de 0 a 10)
 - Mensagens claras para e-mail duplicado e falhas de conexão
 - Estados de tela: carregando, lista vazia e busca sem resultados
 - Confirmação antes de excluir um cliente ou todos
@@ -45,7 +45,7 @@ create table public.clients_table (
   name text not null,
   email text not null,
   job text not null,
-  rate numeric not null default 0,
+  rate smallint not null default 0 check (rate between 0 and 10), -- avaliação de 0 a 10,
   isactive boolean not null default false
 );
 
