@@ -3,16 +3,15 @@ import NavBar from "./components/NavBar";
 import TableList from "./components/TableList";
 import ModalForm from "./components/ModalForm";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import supabase from "./supabase";
 import ScrollButons from "./components/ScrollButons";
 
-// Traduz o erro do Supabase/axios em uma mensagem clara para o usuário
+const TABELA = "clients_table";
+
+// Traduz o erro do Supabase em uma mensagem clara para o usuário
 function mensagemDeErro(error, acao) {
-  const emailDuplicado =
-    error?.code === "23505" || // violação de unicidade no Postgres/Supabase
-    error?.response?.data?.message === "Email already exists.";
-  if (emailDuplicado) {
+  if (error?.code === "23505") {
+    // violação de unicidade no Postgres/Supabase
     return "Este e-mail já está em uso. Tente outro.";
   }
   return `Não foi possível ${acao} o cliente. Tente novamente.`;
@@ -21,171 +20,142 @@ function mensagemDeErro(error, acao) {
 function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [modalMode, setModalMode] = useState("add");
-  const [searchTerm, setSearchTerm] = useState('')
-  const [clientData, setClientData] = useState(null)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [clientData, setClientData] = useState(null);
   const [tableData, setTableData] = useState([]);
-  const [error, setError] = useState([])
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchClients = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      if (import.meta.env.VITE_USE_SUPABASE === 'true') {
-        const { data, error } = await supabase
-          .from('clients_table')
-          .select('*')
-
-        if (error) throw error;
-
-        setTableData(data)
-
-      } else {
-        // Axios logic commented out
-        // const response = await axios.get('https://crud-react-node.onrender.com/api/clients')
-        // setTableData(response.data)
-      }
-
+      const { data, error } = await supabase.from(TABELA).select("*");
+      if (error) throw error;
+      setTableData(data);
     } catch (err) {
-      setError(err.message)
+      console.error(err);
+      setError("Não foi possível carregar os clientes. Tente novamente em instantes.");
+    } finally {
+      setLoading(false);
     }
-
-  }
+  };
 
   useEffect(() => {
     fetchClients();
-  }, [])
+  }, []);
 
   const handleOpen = (mode, client) => {
-    setClientData(client)
     setModalMode(mode);
+    setClientData(
+      mode === "add"
+        ? { name: "", email: "", job: "", rate: "", isactive: false }
+        : client
+    );
     setIsOpen(true);
-    if (mode === "add") {
-      setClientData({ name: "", email: "", job: "", rate: "", isactive: false });
+  };
+
+  // Retorna true quando salvou, para o formulário saber se pode fechar
+  const handleSubmit = async (newClientData) => {
+    const adicionando = modalMode === "add";
+    try {
+      if (adicionando) {
+        const { data, error } = await supabase
+          .from(TABELA)
+          .insert([newClientData])
+          .select();
+        if (error) throw error;
+        if (data?.length > 0) {
+          setTableData((prev) => [...prev, data[0]]);
+        }
+      } else {
+        const { data, error } = await supabase
+          .from(TABELA)
+          .update(newClientData)
+          .eq("id", clientData.id)
+          .select();
+        if (error) throw error;
+        setTableData((prev) =>
+          prev.map((client) => (client.id === clientData.id ? data[0] : client))
+        );
+      }
+      setIsOpen(false);
+      return true;
+    } catch (err) {
+      console.error("Erro ao salvar cliente: ", err);
+      alert(mensagemDeErro(err, adicionando ? "cadastrar" : "atualizar"));
+      return false;
     }
   };
 
-  const handleSubmit = async (newClientData) => {
-    if (modalMode === "add") {
-      try {
-        if (import.meta.env.VITE_USE_SUPABASE === 'true') {
-          const { data, error } = await supabase
-            .from('clients_table') // Tabela no Supabase
-            .insert([newClientData]) // Adiciona o novo cliente
-            .select();
+  // Quando a tabela fica vazia, o contador de IDs volta para 1
+  const resetarIdSeVazia = async () => {
+    const { error } = await supabase.rpc("reset_clients_table_id");
+    if (error) throw error;
+  };
 
-          if (error) throw error; // Lança erro se houver algum
-
-          // Verifica se há dados e só adiciona ao estado se for válido
-          if (data && data.length > 0) {
-            setTableData((prevData) => [...prevData, data[0]]);
-          } else {
-            console.error('No data returned from Supabase');
-          }
-        } else {
-          // Axios logic commented out
-          // const response = await axios.post('https://crud-react-node.onrender.com/api/clients', newClientData);
-          // console.log("Client added: ", response.data);
-          // setTableData((prevData) => [...prevData, response.data]);
-        }
-      } catch (error) {
-        console.error("Erro ao cadastrar cliente: ", error);
-        alert(mensagemDeErro(error, "cadastrar"));
-      }
-    } else {
-      // Atualizando cliente já existente
-      try {
-        if (import.meta.env.VITE_USE_SUPABASE === 'true') {
-          const { data, error } = await supabase
-            .from('clients_table')
-            .update(newClientData)
-            .eq('id', clientData.id)
-            .select(); // Atualiza o cliente pelo ID
-
-          if (error) throw error;
-
-          setTableData((prevData) =>
-            prevData.map((client) => (client.id === clientData.id ? data[0] : client))
-          );
-        } else {
-          // Axios logic commented out
-          // const response = await axios.put(`https://crud-react-node.onrender.com/api/clients/${clientData.id}`, newClientData);
-          // console.log("Client updated: ", response.data);
-          // setTableData((prevData) =>
-          //   prevData.map((client) => (client.id === clientData.id ? response.data : client))
-          // );
-        }
-      } catch (error) {
-        console.error("Erro ao atualizar cliente: ", error);
-        alert(mensagemDeErro(error, "atualizar"));
-      }
+  const handleDelete = async (id) => {
+    if (!window.confirm("Tem certeza que deseja excluir este cliente?")) return;
+    try {
+      const { error } = await supabase.from(TABELA).delete().eq("id", id);
+      if (error) throw error;
+      const restantes = tableData.filter((client) => client.id !== id);
+      setTableData(restantes);
+      if (restantes.length === 0) await resetarIdSeVazia();
+    } catch (err) {
+      console.error(err);
+      setError("Não foi possível excluir o cliente. Tente novamente.");
     }
-
-    setIsOpen(false);
   };
 
   const handleDeleteAll = async () => {
-    const confirmDelete = window.confirm("Are you sure you want to delete all clients?")
-
-    if (confirmDelete) {
-      try {
-        if (import.meta.env.VITE_USE_SUPABASE === 'true') {
-          const { error } = await supabase
-            .from("clients_table")
-            .delete()
-            .neq("id", -1)
-
-          if (error) throw error;
-
-          setTableData([]);
-
-          const { data: remainingClients, error: fetchError } = await supabase
-            .from("clients_table")
-            .select("*");
-
-          if (fetchError) throw fetchError;
-
-          // Chamar o procedimento armazenado para resetar o ID
-          if (remainingClients.length == 0) {
-            const { error: resetError } = await supabase.rpc('reset_clients_table_id');
-
-            if (resetError) throw resetError;
-          }
-
-        } else {
-          // Axios logic commented out
-          // await axios.delete("https://crud-react-node.onrender.com/api/clients")
-          // setTableData([])
-        }
-      } catch (err) {
-        setError(err.message)
-      }
+    if (!window.confirm("Tem certeza que deseja excluir TODOS os clientes? Essa ação não pode ser desfeita.")) return;
+    try {
+      const { error } = await supabase.from(TABELA).delete().neq("id", -1);
+      if (error) throw error;
+      setTableData([]);
+      await resetarIdSeVazia();
+    } catch (err) {
+      console.error(err);
+      setError("Não foi possível excluir os clientes. Tente novamente.");
     }
-  }
+  };
 
   return (
     <>
-      <NavBar onOpen={() => handleOpen("add")}
+      <NavBar
+        onOpen={() => handleOpen("add")}
         onSearch={setSearchTerm}
         onDeleteAll={handleDeleteAll}
+        hasClients={tableData.length > 0}
       />
 
+      {error && (
+        <div role="alert" className="bg-red-500 text-white text-center p-3 flex justify-center gap-4 items-center">
+          <span>{error}</span>
+          <button className="underline" onClick={fetchClients}>Tentar de novo</button>
+        </div>
+      )}
+
       <TableList
-        setTableData={setTableData} tableData={tableData}
+        tableData={tableData}
         handleOpen={handleOpen}
-        searchTerm={searchTerm} />
+        onDelete={handleDelete}
+        searchTerm={searchTerm}
+        loading={loading}
+      />
 
       <ModalForm
         isOpen={isOpen}
         OnSubmit={handleSubmit}
         onClose={() => setIsOpen(false)}
-        mode={modalMode} clientData={clientData}
+        mode={modalMode}
+        clientData={clientData}
       />
 
-      <ScrollButons
-      ScrollButons= {ScrollButons}
-      /> 
-
+      <ScrollButons />
     </>
   );
-
 }
 
 export default App;

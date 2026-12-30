@@ -1,32 +1,18 @@
-import express, { request, response } from 'express';
-import cors from 'cors'
-import clientRoutes from "./routes/clientRoute.js"
-import path from 'path';
+// Servidor mínimo: entrega o front-end já compilado (front-end/dist).
+// O front-end conversa direto com o Supabase, então não há rotas de API aqui.
+import express from "express";
+import path from "path";
 
-const __dirname = path.resolve()
-
+const __dirname = path.resolve();
 const app = express();
+const PORT = process.env.PORT || 3001;
 
-const PORT = 3001;
+app.use(express.static(path.join(__dirname, "../front-end/dist")));
 
-app.use(cors())
-app.use(express.json());
-
-
-app.use('/api', clientRoutes)
-
-app.get("/api/", async (request, response) => {
-    response.send("<h1>Hello world</h1>")
-})
-
-
-app.use(express.static(path.join(__dirname, '../front-end/dist')))
-
-app.get("*", async (request, response) => {
-    response.sendFile(path.join(__dirname, '../front-end/dist/index.html'))
-})
+app.get("*", (request, response) => {
+  response.sendFile(path.join(__dirname, "../front-end/dist/index.html"));
+});
 
 app.listen(PORT, () => {
-    console.log(`Escutando na porta ${PORT}`)
-})
-
+  console.log(`Servidor escutando na porta ${PORT}`);
+});

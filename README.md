@@ -1,68 +1,91 @@
-# 📋 CRUD de Clientes com React
+# 📋 CRUD de Clientes com React e Supabase
 
 ### 🚀 [Acesse o projeto ao vivo aqui!](https://crud-react-node.onrender.com)
 
-Este é um projeto de CRUD (Create, Read, Update, Delete) de clientes desenvolvido com React no front-end e Node.js no back-end. O objetivo é permitir o gerenciamento de clientes de forma simples e eficiente.
+> ⏱️ O site roda no plano gratuito do Render: se ficou um tempo sem acessos, o **primeiro carregamento pode levar até 1 minuto**. Depois disso fica rápido.
+
+Aplicação web para gerenciar clientes (cadastrar, listar, editar e excluir), com interface em português, busca em tempo real e banco de dados PostgreSQL hospedado no Supabase.
 
 ## Funcionalidades 🛠️
 
-✅ Cadastro de clientes 
+- Cadastro, listagem, edição e exclusão de clientes
+- Busca instantânea por nome, e-mail ou cargo
+- Validação do formulário (campos obrigatórios, e-mail válido, valor não negativo)
+- Mensagens claras para e-mail duplicado e falhas de conexão
+- Estados de tela: carregando, lista vazia e busca sem resultados
+- Confirmação antes de excluir um cliente ou todos
+- Botões para rolar rapidamente ao topo e ao final da página
 
-✅ Listagem de clientes 
+## Tecnologias ⚙️
 
-✅ Atualização de informações do cliente
+- **Front-end:** React, Vite e Tailwind CSS (com DaisyUI)
+- **Banco de dados:** Supabase (PostgreSQL) com Row Level Security
+- **Servidor:** Node.js e Express, apenas para servir o front-end compilado
+- **Hospedagem:** Render
 
-✅ Exclusão de clientes
+## Como executar localmente ▶️
 
-✅ Filtro de pesquisa por nome, e-mail ou cargo
+1. Crie um projeto grátis no [Supabase](https://supabase.com) e rode o SQL abaixo no *SQL Editor*.
+2. Em `front-end/`, copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (em *Project Settings → API*).
+3. Rode o front-end:
 
-✅ Botões para rolar rapidamente para o topo e o final da página
+```bash
+cd front-end
+npm install
+npm run dev
+```
 
-## Tecnologias Utilizadas ⚙️
+Para simular a produção (build + servidor Express), na raiz do projeto: `npm run build` e depois `npm start`.
 
-- **Front-end**: React ⚛️
-- **Estilização**: Tailwind CSS 🎨
-- **Back-end**: Node.js, Express 🚀
-- **Banco de dados**: Supabase 📝
-- **Outras bibliotecas**: Axios (para requisições HTTP)
+### Banco de dados
 
-## Capturas de Tela 📸
+```sql
+create table public.clients_table (
+  id bigint generated always as identity primary key,
+  name text not null,
+  email text not null,
+  job text not null,
+  rate numeric not null default 0,
+  isactive boolean not null default false
+);
 
-### 🏠 Tela Inicial
+alter table public.clients_table enable row level security;
 
-Aqui, os clientes cadastrados são exibidos em uma tabela, permitindo edição e exclusão.
+-- Política aberta, apropriada para um projeto de demonstração
+create policy "demo_acesso_publico" on public.clients_table
+  for all to anon using (true) with check (true);
 
-<img src= "https://github.com/user-attachments/assets/6eec12f1-735d-420e-b588-70dfaafe3e09"
-width = "700"/>
+-- Faz o contador de IDs voltar a 1 quando a tabela fica vazia
+create or replace function public.reset_clients_table_id()
+returns void language plpgsql as $$
+begin
+  alter table public.clients_table alter column id restart with 1;
+end;
+$$;
 
+grant usage on schema public to anon;
+grant all on public.clients_table to anon;
+grant execute on function public.reset_clients_table_id() to anon;
+```
 
-### 🔍 Pesquisa de Clientes
-Filtragem rápida por nome, e-mail ou cargo.
+## Variáveis de ambiente 🔐
 
-<img src = "https://github.com/user-attachments/assets/32d88baa-0d79-437b-a6a5-550e866ffa63"
-width = "700"/>
+| Variável | Onde | Para que serve |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | front-end (build) | Endereço do projeto no Supabase |
+| `VITE_SUPABASE_ANON_KEY` | front-end (build) | Chave pública (anon) do Supabase |
 
+As variáveis `VITE_*` são gravadas no momento do build, então no Render é preciso refazer o deploy depois de alterá-las. A chave anon é pública por natureza; quem protege os dados são as políticas de RLS. Em um sistema real, troque a política aberta por regras com autenticação.
 
-### 📝 Edição de Cliente
-Os dados do cliente podem ser alterados e salvos rapidamente.
-<img src = "https://github.com/user-attachments/assets/71c6f2c5-9f6b-4c43-9e0e-cb5d7a09c0aa" 
-width = "700"/>
+## Estrutura 📁
 
-### ❌ Confirmação de Exclusão
-Antes de excluir um cliente, o sistema solicita confirmação para evitar exclusões acidentais.
-<img src = "https://github.com/user-attachments/assets/cf2df621-34f5-48db-b9e8-4f352d94dd08"
-width = "700"/>
+```
+front-end/   # aplicação React (src/App.jsx, components/)
+back-end/    # servidor Express que entrega o front-end compilado
+```
 
-### 📑 Formulário de Cadastro
-Aqui, o usuário pode cadastrar um novo cliente preenchendo os campos obrigatórios.
-<img src = "https://github.com/user-attachments/assets/aa46da9e-16a5-4a78-96de-bafc69c779ca8"
-width = "700"/>
+## Melhorias futuras 🔭
 
-
-## Configuração (Supabase) 🔐
-
-As chaves ficam em variáveis de ambiente, não no repositório:
-
-- Localmente: em `front-end/`, copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_USE_SUPABASE`.
-- No Render: em *Environment*, crie as mesmas três variáveis antes de fazer o build.
-- No Supabase, mantenha o RLS (Row Level Security) ativado na tabela `clients_table`, pois a chave anon é pública por natureza e quem protege os dados são as políticas.
+- Autenticação de usuários e políticas de RLS por usuário
+- Testes automatizados dos componentes
+- Paginação para listas grandes

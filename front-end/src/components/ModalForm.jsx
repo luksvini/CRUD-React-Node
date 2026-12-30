@@ -6,27 +6,24 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
   const [email, setEmail] = useState("");
   const [job, setJob] = useState("");
   const [status, setStatus] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const handleStatusChange = (e) => {
-    setStatus(e.target.value === "Active");
+    setStatus(e.target.value === "Ativo");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    try {
-      const clientData = {
-        name,
-        email,
-        job,
-        rate: Number(rate),
-        isactive: status,
-      };
-      await OnSubmit(clientData);
-    } catch (err) {
-      console.error(err);
-    }
-    onClose();
+    setSaving(true);
+    // Remove espaços sobrando nas pontas; o formulário só fecha se salvar com sucesso
+    await OnSubmit({
+      name: name.trim(),
+      email: email.trim(),
+      job: job.trim(),
+      rate: Number(rate) || 0,
+      isactive: status,
+    });
+    setSaving(false);
   };
 
   useEffect(() => {
@@ -66,19 +63,19 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
         */}
         <div className="modal-box bg-gray-800 text-white w-full sm:w-96 p-6 rounded-lg shadow-xl relative">
           <h3 className="font-bold text-xl text-center mb-6">
-            {mode === "edit" ? "Edit Client" : "Add Client"}
+            {mode === "edit" ? "Editar cliente" : "Novo cliente"}
           </h3>
 
           <form onSubmit={handleSubmit}>
             {/* Campo Name */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Name
+                Nome
               </label>
               <input
                 type="text"
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
-                placeholder="Enter name"
+                placeholder="Digite o nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -88,12 +85,12 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
             {/* Campo Email */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Email
+                E-mail
               </label>
               <input
                 type="email"
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
-                placeholder="Enter email"
+                placeholder="Digite o e-mail"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -103,12 +100,12 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
             {/* Campo Job */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Job
+                Cargo
               </label>
               <input
                 type="text"
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
-                placeholder="Enter job"
+                placeholder="Digite o cargo"
                 value={job}
                 onChange={(e) => setJob(e.target.value)}
                 required
@@ -118,12 +115,14 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
             {/* Campo Rate */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Rate
+                Valor (R$)
               </label>
               <input
                 type="number"
+                min="0"
+                step="0.01"
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
-                placeholder="Enter rate"
+                placeholder="Digite o valor"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
               />
@@ -135,12 +134,12 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
                 Status
               </label>
               <select
-                value={status ? "Active" : "Inactive"}
+                value={status ? "Ativo" : "Inativo"}
                 onChange={handleStatusChange}
                 className="w-full p-3 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500"
               >
-                <option value="Inactive">Inactive</option>
-                <option value="Active">Active</option>
+                <option value="Inativo">Inativo</option>
+                <option value="Ativo">Ativo</option>
               </select>
             </div>
 
@@ -151,6 +150,7 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
                 type="button"
                 className="text-gray-400 hover:text-white transition duration-200"
                 onClick={onClose}
+                aria-label="Fechar"
               >
                 {/* Ícone de fechar (X) */}
                 <svg
@@ -172,9 +172,10 @@ const ModalForm = ({ isOpen, onClose, mode, OnSubmit, clientData }) => {
               {/* Botão de salvar */}
               <button
                 type="submit"
-                className="bg-green-600 hover:bg-green-700 cursor-pointer text-white px-6 py-2 rounded-md font-medium focus:outline-none focus:ring-2 focus:ring-green-500"
+                disabled={saving}
+                className="disabled:opacity-60 bg-green-600 hover:bg-green-700 cursor-pointer text-white px-6 py-2 rounded-md font-medium focus:outline-none focus:ring-2 focus:ring-green-500"
               >
-                {mode === "edit" ? "Save Changes" : "Add Client"}
+                {mode === "edit" ? "Salvar alterações" : "Cadastrar"}
               </button>
             </div>
           </form>
